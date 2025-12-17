@@ -90,14 +90,18 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
         if (uvpos_var.x >= 0.0 && uvpos_var.x <= 1.0 &&
             uvpos_var.y >= 0.0 && uvpos_var.y <= 1.0)
         {
+            // sample the texture, but only if within 0-1 range to avoid clamping
             wfrag = get_pixel(uvpos_var);
         }
     }
     // back of roll
     if (uvpos.x > p + offset + 0.05 && uvpos.x < p + offset + 0.1)
     {
+        // trigonometric sine
         float tsin = (uvpos.x - (p + offset + 0.05)) * 20.0;
+        // angle from arcsine
         float angle = asin(tsin);
+        // compute x sampling coordinate
         if (direction == 0 || direction == 1)
         {
             uv.x = (angle / (M_PI)) * 0.15 + p + offset + 0.05;
@@ -105,6 +109,7 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
         {
             uv.x = (uvpos.y - 0.5) * pow(cos(angle), 0.02) + 0.5;
         }
+        // compute y sampling coordinate
         if (direction == 2 || direction == 3)
         {
             uv.y = (angle / (M_PI)) * 0.15 + p + offset + 0.05;
@@ -116,6 +121,7 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
         if (uv.x >= 0.0 && uv.x <= 1.0 &&
             uv.y >= 0.0 && uv.y <= 1.0)
         {
+            // sample the texture, but only if within 0-1 range to avoid clamping
             if (direction == 1)
             {
                 pfrag = get_pixel(vec2(1.0 - uv.x, uv.y));
@@ -127,13 +133,17 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
                 pfrag = get_pixel(uv);
             }
         }
+        // store color for fragment mixing with current fragment if translucent
         wfrag = mix(pfrag, wfrag, wfrag.a);
     }
     // front of roll
     if (uvpos.x > p + offset && uvpos.x < p + offset + 0.1)
     {
+        // trigonometric sine
         float tsin = (uvpos.x - (p + offset + 0.1)) * 20.0 + 1.0;
+        // angle from arcsine
         float angle = asin(tsin);
+        // compute x sampling coordinate
         if (direction == 0 || direction == 1)
         {
             uv.x = (angle / (-M_PI)) * 0.1 + p + offset + 0.2;
@@ -141,6 +151,7 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
         {
             uv.x = (uvpos.y - 0.5) * 0.9 * pow(cos(angle), -0.04) + 0.5;
         }
+        // compute y sampling coordinate
         if (direction == 2 || direction == 3)
         {
             uv.y = (angle / (-M_PI)) * 0.1 + p + offset + 0.2;
@@ -152,6 +163,7 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
         if (uv.x >= 0.0 && uv.x <= 1.0 &&
             uv.y >= 0.0 && uv.y <= 1.0)
         {
+            // sample the texture, but only if within 0-1 range to avoid clamping
             if (direction == 1)
             {
                 pfrag = get_pixel(vec2(1.0 - uv.x, uv.y));
@@ -163,14 +175,16 @@ vec4 single_roll(vec2 uvpos_var, float progress, int direction)
                 pfrag = get_pixel(uv);
             }
         }
+        // compute lighting
         pfrag = vec4(clamp(pfrag.rgb + (angle / -M_PI), 0.0, 1.0), pfrag.a);
+        // store color for fragment mixing with current fragment if translucent
         wfrag = mix(wfrag, pfrag, pfrag.a);
     }
 
     return wfrag;
 }
 
-// Dual scroll effect (both sides rolling toward/from middle)
+// Dual scroll effect (both sides rolling toward/from middle) by Phodius
 vec4 dual_scroll(vec2 uvpos_var, float progress, int dir)
 {
     vec4 wfrag = vec4(0.0);
